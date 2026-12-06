@@ -21,10 +21,10 @@ public class FilterConfig
     /**
      * 资源映射路径 前缀
      */
-    @Value("${file.prefix}")
+    @Value("${file.prefix:/statics}")
     public String localFilePrefix;
     
-    @Value("${referer.allowed-domains}")
+    @Value("${referer.allowed-domains:localhost,127.0.0.1}")
     private String allowedDomains;
     
     @SuppressWarnings({"rawtypes", "unchecked"})

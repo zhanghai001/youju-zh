@@ -1,0 +1,30 @@
+# Merge into ruoyi-file-dev.yml in Nacos. Existing shared Redis settings still apply.
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 105MB
+  datasource:
+    dynamic:
+      primary: master
+      datasource:
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://${DB_HOST:192.168.241.128}:${DB_PORT:3306}/${DB_NAME:ry-cloud}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia%2FShanghai
+          username: ${DB_USERNAME:root}
+          password: ${DB_PASSWORD}
+
+minio:
+  url: ${MINIO_URL:http://192.168.241.128:9000}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket-name: ${MINIO_BUCKET:youju-files}
+
+file:
+  # Must be the externally reachable file-service base URL, including /file if using the gateway.
+  domain: ${FILE_PUBLIC_BASE_URL:http://127.0.0.1:9300}
+  max-size: 10737418240
+  legacy-local-enabled: false
+
+referer:
+  enabled: false

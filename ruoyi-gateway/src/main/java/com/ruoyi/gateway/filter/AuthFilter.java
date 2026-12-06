@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
@@ -46,6 +47,17 @@ public class AuthFilter implements GlobalFilter, Ordered
         ServerHttpRequest.Builder mutate = request.mutate();
 
         String url = request.getURI().getPath();
+        // Only these read-only routes may bypass login; the file service checks business visibility.
+        if (HttpMethod.GET.equals(request.getMethod())
+                && url.matches("/file/public/(preview|download)/[1-9][0-9]*"))
+        {
+            removeHeader(mutate, SecurityConstants.FROM_SOURCE);
+            removeHeader(mutate, SecurityConstants.USER_KEY);
+            removeHeader(mutate, SecurityConstants.DETAILS_USER_ID);
+            removeHeader(mutate, SecurityConstants.DETAILS_USERNAME);
+            removeHeader(mutate, SecurityConstants.AUTHORIZATION_HEADER);
+            return chain.filter(exchange.mutate().request(mutate.build()).build());
+        }
         // 跳过不需要验证的路径
         if (StringUtils.matches(url, ignoreWhite.getWhites()))
         {

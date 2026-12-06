@@ -6,10 +6,10 @@ server:
 spring: 
   nacos:
     config:
-      server-addr: ${NACOS_SERVER_ADDR}
-      namespace: ${NACOS_NAMESPACE}
-      username: ${NACOS_USERNAME}
-      password: ${NACOS_PASSWORD}
+      server-addr:
+      namespace: 192.168.241.128:8848
+      username: nacos
+      password: 123456
   application:
     # 应用名称
     name: ruoyi-auth
@@ -18,20 +18,20 @@ spring:
     active: dev
   cloud:
     nacos:
-      username: ${NACOS_USERNAME}
-      password: ${NACOS_PASSWORD}
+      username: nacos
+      password: 123456
       discovery:
-        namespace: ${NACOS_NAMESPACE}
+        namespace: 4b57858f-0398-467d-9ea0-24359118792f
         # 服务注册地址
-        server-addr: ${NACOS_SERVER_ADDR}
-        username: ${NACOS_USERNAME}
-        password: ${NACOS_PASSWORD}
+        server-addr: 192.168.241.128:8848
+        username: nacos
+        password: 123456
       config:
-        namespace: ${NACOS_NAMESPACE}
+        namespace: 4b57858f-0398-467d-9ea0-24359118792f
         # 配置中心地址
-        server-addr: ${NACOS_SERVER_ADDR}
-        username: ${NACOS_USERNAME}
-        password: ${NACOS_PASSWORD}
+        server-addr: 192.168.241.128:8848
+        username: nacos
+        password: 123456
   config:
     # 配置文件格式
     file-extension: yml

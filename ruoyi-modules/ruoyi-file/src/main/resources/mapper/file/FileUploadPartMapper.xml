@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.file.mapper.FileUploadPartMapper">
+    <resultMap id="PartResult" type="com.ruoyi.file.domain.FileUploadPart">
+        <id property="uploadId" column="upload_id"/><id property="partNumber" column="part_number"/>
+        <result property="objectName" column="object_name"/><result property="partSize" column="part_size"/><result property="etag" column="etag"/><result property="createTime" column="create_time"/>
+    </resultMap>
+    <insert id="upsertPart" parameterType="com.ruoyi.file.domain.FileUploadPart">
+        insert into sys_file_upload_part (upload_id, part_number, object_name, part_size, etag, create_time)
+        values (#{uploadId}, #{partNumber}, #{objectName}, #{partSize}, #{etag}, sysdate())
+        on duplicate key update object_name = values(object_name), part_size = values(part_size), etag = values(etag), create_time = values(create_time)
+    </insert>
+    <select id="selectPart" resultMap="PartResult">select * from sys_file_upload_part where upload_id = #{uploadId} and part_number = #{partNumber}</select>
+    <select id="selectParts" resultMap="PartResult">select * from sys_file_upload_part where upload_id = #{uploadId} order by part_number</select>
+    <delete id="deleteParts">delete from sys_file_upload_part where upload_id = #{uploadId}</delete>
+</mapper>

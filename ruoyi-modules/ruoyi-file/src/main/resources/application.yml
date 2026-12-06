@@ -1,0 +1,5 @@
+mybatis-plus:
+  type-aliases-package: "${mybatis.type-aliases-package:${mybatis.typeAliasesPackage:com.ruoyi.file.domain}}"
+  mapper-locations: "${mybatis.mapper-locations:${mybatis.mapperLocations:classpath:mapper/**/*.xml}}"
+  configuration:
+    map-underscore-to-camel-case: "${mybatis.configuration.map-underscore-to-camel-case:${mybatis.configuration.mapUnderscoreToCamelCase:false}}"

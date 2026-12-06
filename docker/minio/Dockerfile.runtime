@@ -1,0 +1,14 @@
+FROM scratch
+ARG SOURCE_COMMIT=9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a
+LABEL org.opencontainers.image.source="https://github.com/minio/minio" \
+      org.opencontainers.image.version="RELEASE.2025-10-15T17-29-55Z" \
+      org.opencontainers.image.revision="${SOURCE_COMMIT}" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+COPY minio /usr/bin/minio
+COPY ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY LICENSE /licenses/LICENSE
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+EXPOSE 9000 9001
+VOLUME ["/data"]
+ENTRYPOINT ["/usr/bin/minio"]
+CMD ["server", "/data", "--console-address", ":9001"]

@@ -3,13 +3,7 @@ server:
   port: 8080
 
 # Spring
-spring: 
-  nacos:
-    config:
-      server-addr: ${NACOS_SERVER_ADDR}
-      namespace: ${NACOS_NAMESPACE}
-      username: ${NACOS_USERNAME}
-      password: ${NACOS_PASSWORD}
+spring:
   application:
     # 应用名称
     name: ruoyi-gateway
@@ -18,34 +12,27 @@ spring:
     active: dev
   cloud:
     nacos:
-      username: ${NACOS_USERNAME}
-      password: ${NACOS_PASSWORD}
+      server-addr: ${NACOS_SERVER_ADDR:192.168.241.128:8848}
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:123456}
       discovery:
-        namespace: ${NACOS_NAMESPACE}
-        # 服务注册地址
-        server-addr: ${NACOS_SERVER_ADDR}
-        username: ${NACOS_USERNAME}
-        password: ${NACOS_PASSWORD}
+        namespace: ${NACOS_NAMESPACE:4b57858f-0398-467d-9ea0-24359118792f}
       config:
-        namespace: ${NACOS_NAMESPACE}
-        # 配置中心地址
-        server-addr: ${NACOS_SERVER_ADDR}
-        username: ${NACOS_USERNAME}
-        password: ${NACOS_PASSWORD}
+        namespace: ${spring.cloud.nacos.discovery.namespace}
     sentinel:
       # 取消控制台懒加载
       eager: true
       transport:
         # 控制台地址
-        dashboard: 127.0.0.1:8718
+        dashboard: "${SENTINEL_DASHBOARD:}"
       # nacos配置持久化
       datasource:
         ds1:
           nacos:
-            server-addr: ${NACOS_SERVER_ADDR}
-            namespace: ${NACOS_NAMESPACE}
-            username: ${NACOS_USERNAME}
-            password: ${NACOS_PASSWORD}
+            server-addr: ${spring.cloud.nacos.server-addr}
+            namespace: ${spring.cloud.nacos.config.namespace}
+            username: ${spring.cloud.nacos.username}
+            password: ${spring.cloud.nacos.password}
             dataId: sentinel-ruoyi-gateway
             groupId: DEFAULT_GROUP
             data-type: json

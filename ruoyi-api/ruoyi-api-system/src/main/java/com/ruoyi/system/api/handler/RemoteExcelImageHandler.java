@@ -13,6 +13,7 @@ import com.ruoyi.common.core.exception.ServiceException;
 import com.ruoyi.common.core.utils.poi.ExcelImageHandler;
 import com.ruoyi.system.api.RemoteFileService;
 import com.ruoyi.system.api.domain.SysFile;
+import com.ruoyi.system.api.enums.FileSecondaryBusiness;
 
 /**
  * Excel图片导入处理器
@@ -41,7 +42,9 @@ public class RemoteExcelImageHandler implements ExcelImageHandler
         R<SysFile> result;
         try
         {
-            result = remoteFileService.upload(file);
+            FileSecondaryBusiness business = FileSecondaryBusiness.IMPORT_EXCEL;
+            result = remoteFileService.uploadForBusiness(file,
+                    business.getPrimaryBusiness().getCode(), business.getCode(), null);
         }
         catch (Exception e)
         {

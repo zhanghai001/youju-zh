@@ -2,14 +2,15 @@ package com.ruoyi.file;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import com.ruoyi.common.security.annotation.EnableCustomConfig;
 
 /**
  * 文件服务
  * 
  * @author ruoyi
  */
-@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class })
+@EnableCustomConfig
+@SpringBootApplication
 public class RuoYiFileApplication
 {
     public static void main(String[] args)

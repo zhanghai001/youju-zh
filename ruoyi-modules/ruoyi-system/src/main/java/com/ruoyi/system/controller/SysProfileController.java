@@ -26,6 +26,7 @@ import com.ruoyi.common.security.utils.SecurityUtils;
 import com.ruoyi.system.api.RemoteFileService;
 import com.ruoyi.system.api.domain.SysFile;
 import com.ruoyi.system.api.domain.SysUser;
+import com.ruoyi.system.api.enums.FileSecondaryBusiness;
 import com.ruoyi.system.api.model.LoginUser;
 import com.ruoyi.system.service.ISysUserService;
 
@@ -138,7 +139,9 @@ public class SysProfileController extends BaseController
             {
                 return error("文件格式不正确，请上传" + Arrays.toString(MimeTypeUtils.IMAGE_EXTENSION) + "格式");
             }
-            R<SysFile> fileResult = remoteFileService.upload(file);
+            FileSecondaryBusiness business = FileSecondaryBusiness.USER_IMAGES;
+            R<SysFile> fileResult = remoteFileService.uploadForBusiness(file,
+                    business.getPrimaryBusiness().getCode(), business.getCode(), loginUser.getUserid().toString());
             if (StringUtils.isNull(fileResult) || StringUtils.isNull(fileResult.getData()))
             {
                 return error("文件服务异常，请联系管理员");

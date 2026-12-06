@@ -6,6 +6,11 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import java.util.List;
+import com.ruoyi.system.api.domain.dto.FileQuery;
 import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.core.constant.ServiceNameConstants;
 import com.ruoyi.common.core.domain.R;
@@ -29,6 +34,11 @@ public interface RemoteFileService
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<SysFile> upload(@RequestPart(value = "file") MultipartFile file);
 
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public R<SysFile> uploadForBusiness(@RequestPart(value = "file") MultipartFile file,
+            @RequestParam("primaryBiz") String primaryBiz, @RequestParam("secondaryBiz") String secondaryBiz,
+            @RequestParam(value = "bizId", required = false) String bizId);
+
     /**
      * 删除文件
      *
@@ -37,4 +47,13 @@ public interface RemoteFileService
      */
     @DeleteMapping(value = "/delete", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public R<Boolean> delete(@RequestParam("fileUrl") String fileUrl);
+
+    @GetMapping("/info/{fileId}")
+    public R<SysFile> getFile(@PathVariable("fileId") Long fileId);
+
+    @PostMapping("/list")
+    public R<List<SysFile>> listFiles(@RequestBody FileQuery query);
+
+    @DeleteMapping(value = "/{fileId}", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    public R<Boolean> deleteById(@PathVariable("fileId") Long fileId);
 }
