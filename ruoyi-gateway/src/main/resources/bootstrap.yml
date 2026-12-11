@@ -12,13 +12,13 @@ spring:
     active: dev
   cloud:
     nacos:
-      server-addr: ${NACOS_SERVER_ADDR:192.168.241.128:8848}
-      username: ${NACOS_USERNAME:nacos}
-      password: ${NACOS_PASSWORD:123456}
+      server-addr: 43.138.213.221:8848
+      username: nacos
+      password: 123456
       discovery:
-        namespace: ${NACOS_NAMESPACE:4b57858f-0398-467d-9ea0-24359118792f}
+        namespace: c7654388-5856-46aa-b453-4e534b66dccb
       config:
-        namespace: ${spring.cloud.nacos.discovery.namespace}
+        namespace: c7654388-5856-46aa-b453-4e534b66dccb
     sentinel:
       # 取消控制台懒加载
       eager: true
@@ -29,10 +29,10 @@ spring:
       datasource:
         ds1:
           nacos:
-            server-addr: ${spring.cloud.nacos.server-addr}
-            namespace: ${spring.cloud.nacos.config.namespace}
-            username: ${spring.cloud.nacos.username}
-            password: ${spring.cloud.nacos.password}
+            server-addr: 43.138.213.221:8848
+            namespace: c7654388-5856-46aa-b453-4e534b66dccb
+            username: nacos
+            password: 123456
             dataId: sentinel-ruoyi-gateway
             groupId: DEFAULT_GROUP
             data-type: json
