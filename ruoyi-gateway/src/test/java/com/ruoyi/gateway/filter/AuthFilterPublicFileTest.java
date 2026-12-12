@@ -54,6 +54,31 @@ class AuthFilterPublicFileTest
     }
 
     @Test
+    void memberSessionCannotUseAdminRoutesOrSpoofIdentity()
+    {
+        var store = mock(org.springframework.data.redis.core.StringRedisTemplate.class, RETURNS_DEEP_STUBS);
+        ReflectionTestUtils.setField(filter, "memberRedis", store);
+        String token = "mp_1_" + java.util.UUID.randomUUID();
+        when(store.opsForValue().get("member:session:1")).thenReturn(token);
+        for (String path : new String[]{"/member/me", "/file/member/download/9", "/system/user/list", "/file/upload"})
+        {
+            var request = MockServerHttpRequest.get(path).header("Authorization", "Bearer " + token)
+                    .header("username", "admin").header("user_id", "1").header("from-source", "inner").build();
+            AtomicBoolean passed = new AtomicBoolean();
+            filter.filter(MockServerWebExchange.from(request), ex -> {
+                passed.set(true);
+                for (String header : new String[]{"username","user_id","from-source"})
+                    assertNull(ex.getRequest().getHeaders().getFirst(header));
+                return Mono.empty();
+            }).block();
+            assertEquals(path.contains("/member/"), passed.get());
+        }
+        assertLoginRequired(HttpMethod.GET, "/member/me");
+        assertLoginRequired(HttpMethod.POST, "/file/member/upload");
+        verifyNoInteractions(redis);
+    }
+
+    @Test
     void privateAndWriteRoutesStillRequireLogin()
     {
         for (String path : new String[] {"/file/preview/42", "/file/info/42", "/file/list", "/file/upload",

@@ -18,6 +18,8 @@ import com.ruoyi.common.core.utils.JwtUtils;
 import com.ruoyi.common.core.utils.ServletUtils;
 import com.ruoyi.common.core.utils.StringUtils;
 import com.ruoyi.common.redis.service.RedisService;
+import com.ruoyi.common.redis.service.MemberSessions;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import com.ruoyi.gateway.config.properties.IgnoreWhiteProperties;
 import io.jsonwebtoken.Claims;
 import reactor.core.publisher.Mono;
@@ -39,6 +41,9 @@ public class AuthFilter implements GlobalFilter, Ordered
     @Autowired
     private RedisService redisService;
 
+    @Autowired
+    private StringRedisTemplate memberRedis;
+
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain)
@@ -47,6 +52,24 @@ public class AuthFilter implements GlobalFilter, Ordered
         ServerHttpRequest.Builder mutate = request.mutate();
 
         String url = request.getURI().getPath();
+        String authorization = request.getHeaders().getFirst(SecurityConstants.AUTHORIZATION_HEADER);
+        boolean login = "/member/wx/login".equals(url) && HttpMethod.POST.equals(request.getMethod());
+        boolean memberRoute = url.matches("/member/(wx/(login|phone)|me|avatar|refresh|logout|privacy)")
+                || url.matches("/file/member/(upload|download/[1-9][0-9]*)");
+        if (memberRoute)
+        {
+            if (!login && !"/member/privacy".equals(url)
+                    && new MemberSessions(memberRedis).resolve(authorization) == null)
+                return unauthorizedResponse(exchange, "请重新登录小程序");
+            removeHeader(mutate, SecurityConstants.FROM_SOURCE);
+            removeHeader(mutate, SecurityConstants.USER_KEY);
+            removeHeader(mutate, SecurityConstants.DETAILS_USER_ID);
+            removeHeader(mutate, SecurityConstants.DETAILS_USERNAME);
+            return chain.filter(exchange.mutate().request(mutate.build()).build());
+        }
+        if (url.startsWith("/member/") || url.startsWith("/file/member/")
+                || (authorization != null && authorization.startsWith("Bearer mp_")))
+            return unauthorizedResponse(exchange, "会员凭证或路径不匹配");
         // Only these read-only routes may bypass login; the file service checks business visibility.
         if (HttpMethod.GET.equals(request.getMethod())
                 && url.matches("/file/public/(preview|download)/[1-9][0-9]*"))
@@ -68,7 +91,15 @@ public class AuthFilter implements GlobalFilter, Ordered
         {
             return unauthorizedResponse(exchange, "令牌不能为空");
         }
-        Claims claims = JwtUtils.parseToken(token);
+        Claims claims;
+        try
+        {
+            claims = JwtUtils.parseToken(token);
+        }
+        catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex)
+        {
+            return unauthorizedResponse(exchange, "令牌无效");
+        }
         if (claims == null)
         {
             return unauthorizedResponse(exchange, "令牌已过期或验证不正确！");

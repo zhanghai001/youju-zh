@@ -1,0 +1,26 @@
+server:
+  port: 9301
+spring:
+  application:
+    name: ruoyi-member
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      server-addr: 43.138.213.221:8848
+      username: nacos
+      password: 123456
+      discovery:
+        namespace: c7654388-5856-46aa-b453-4e534b66dccb
+      config:
+        namespace: c7654388-5856-46aa-b453-4e534b66dccb
+  config:
+    import:
+      - nacos:application-${spring.profiles.active}.yml
+      - nacos:ruoyi-member-${spring.profiles.active}.yml
+wechat:
+  miniapp:
+    app-id: wx06770d5a70b7027c
+    app-secret: d7eb89d20302917a109a89ef887f7852
+member:
+  privacy-version: 1.0

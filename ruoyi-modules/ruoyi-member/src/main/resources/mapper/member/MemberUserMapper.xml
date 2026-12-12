@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.member.mapper.MemberUserMapper">
+    <!-- 微信身份唯一索引串行化并发注册，已存在的账号保留原状态。 -->
+    <insert id="registerIfAbsent">
+        INSERT INTO member_user (app_id, open_id, union_id, privacy_version, agreed_at, last_login_at)
+        VALUES (#{appId}, #{openId}, #{unionId}, #{privacyVersion}, NOW(), NOW())
+        ON DUPLICATE KEY UPDATE id = id
+    </insert>
+
+    <select id="lockActiveId" resultType="java.lang.Long">
+        SELECT id FROM member_user
+        WHERE app_id = #{appId} AND open_id = #{openId} AND status = 0
+        FOR UPDATE
+    </select>
+
+    <update id="recordLogin">
+        UPDATE member_user
+        SET union_id = COALESCE(#{unionId}, union_id),
+            last_login_at = NOW(),
+            agreed_at = CASE WHEN privacy_version &lt;&gt; #{privacyVersion} THEN NOW() ELSE agreed_at END,
+            privacy_version = #{privacyVersion}
+        WHERE id = #{id} AND status = 0
+    </update>
+</mapper>
