@@ -9,16 +9,16 @@ spring:
     name: ruoyi-monitor
   profiles:
     # 环境配置
-    active: dev
+    active: release
   cloud:
     nacos:
       server-addr: 43.138.213.221:8848
       username: nacos
       password: 123456
       discovery:
-        namespace: c7654388-5856-46aa-b453-4e534b66dccb
+        namespace: 57395809-b511-4685-9282-7835e50c17c3
       config:
-        namespace: c7654388-5856-46aa-b453-4e534b66dccb
+        namespace: 57395809-b511-4685-9282-7835e50c17c3
   config:
     # 配置文件格式
     file-extension: yml
