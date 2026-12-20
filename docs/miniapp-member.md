@@ -54,6 +54,37 @@ member:
 | DELETE /member/logout | 退出当前会话 |
 | DELETE /member/me | JSON `{"confirm":true}`，清除微信标识、手机号、头像关联和昵称，撤销登录。再次登录将创建新账号 |
 
+## 小程序工具箱
+
+在文件服务数据库执行 [ry_tool_file.sql](../sql/ry_tool_file.sql)，创建临时文件元数据表 `sys_tool_file`。接口由 `ToolController` 调用 `IToolService`，`ToolServiceImpl` 通过 MyBatis-Plus 的 `ToolFileMapper` 登记和校验文件归属、用途、大小及过期时间。升级前的临时文件仍按原 MinIO 路径和有效期读取。
+
+工具接口走现有网关 `/file/tools/**`，由 `ruoyi-file` 提供。查询使用 `GET /health`、`GET /calendar/{year}/{month}` 和 `POST /query`。会员文件操作依次调用 `POST /upload`、`POST /process` 和 `GET /download/{key}`，全程携带微信会员凭证。输入与输出使用私有 MinIO 桶的 `mini-tools/` 前缀，按会员隔离，30 分钟后过期。使用工具上传时，Nacos 中的 multipart 限制需容纳 50 MB 文件和 52 MB 请求体。
+
+工具实现位于 `ruoyi-modules/ruoyi-file/src/main/java/com/ruoyi/file/support/tools`。文件服务在 JVM 内完成处理，无需另开端口。PDFBox、Apache POI 负责文档读写，OpenCV 负责图像处理，JavaCV 调用 FFmpeg 转码，Sherpa-ONNX 提供离线中文识别。油价和汇率查询需要访问汽车之家和 Frankfurter。
+
+联调前确认网关、会员服务和文件服务的 `spring.data.redis` 使用同一实例、凭证与库号，配置示例见 [ruoyi-file-dev.yml.example](../docker/minio/ruoyi-file-dev.yml.example)。修改连接设置后重启对应服务。网关的 `GET /file/tools/health` 只返回整体健康状态，`data.status` 为 `ok` 时表示服务正常，为 `unavailable` 时需检查文件服务依赖。
+
+### 在 Windows 的 IDEA 中打包 Linux x86_64 文件服务
+
+在 IDEA 打开仓库根目录，重新加载 Maven 项目，选择共享运行配置 [ruoyi-file 打包 Linux x64](../.run/ruoyi-file-linux.run.xml) 并运行。该配置只构建文件服务及依赖模块，等价于在仓库根目录执行以下命令。
+
+```shell
+mvn -pl ruoyi-modules/ruoyi-file -am -Plinux clean package
+```
+
+构建成功后使用 `ruoyi-modules/ruoyi-file/target/ruoyi-modules-file.jar`。已有 Docker 复制脚本使用这个路径。不要发布 `.jar.original`。Windows 本地运行可直接使用默认配置，或执行 `mvn -pl ruoyi-modules/ruoyi-file -am -Pwindows test`。两个平台的 `package` 任务使用相同文件名，发布前请确保最后执行的是 Linux 打包配置。
+
+Windows 上使用 `-Plinux` 时，Windows 专用原生库仅供本机测试，Spring Boot 打包 Linux x86_64 的 JavaCPP、FFmpeg 和 Sherpa-ONNX 原生库。OpenCV 依赖自带多平台库。项目的 `ruoyi-modules/ruoyi-file/vendor` 提供 [Sherpa-ONNX 2.0.4 官方 Java 发布包](https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4)。
+
+### 模型和部署环境
+
+- Maven 在 `generate-resources` 阶段检查 `ruoyi-modules/ruoyi-file/src/main/resources/tools/models/`。缺少文件时自动下载 [中文 Paraformer 模型包](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-paraformer-zh-small-2024-03-09.tar.bz2)，校验 SHA-256 并只解出 `model.int8.onnx` 和 `tokens.txt`。每次打包都会校验两份文件，校验失败时构建停止。离线环境可预先将这两份原始文件放入上述目录。模型随 JAR 发布，服务器无需再次下载。
+- 当前发布包面向 Linux x86_64 和 Java 17 或更高版本。原生库引用的符号最高为 `GLIBC_2.35` 和 `GLIBCXX_3.4.29`。可在实际运行的主机或容器中用 `uname -m`、`getconf GNU_LIBC_VERSION`、`java -version` 检查环境。Linux ARM64 和 musl 环境需要另配原生库。
+- JVM 需要能在临时目录解压和加载原生库。精简镜像还要核对 `libudev.so.1`、`libxcb.so.1`、`libxcb-shm.so.0`、`libasound.so.2`、`libpulse.so.0` 等动态依赖。使用项目现有 Docker 脚本时也要确认基础镜像提供这些库和所需的 glibc 版本。
+- Maven 的 `linux` 配置只选择打包平台。Spring 环境沿用 `bootstrap.yml` 的 `dev` 默认值，部署时按实际 Nacos 环境设置 `SPRING_PROFILES_ACTIVE`。
+- Word、Excel 转 PDF 需要可嵌入的中文 TrueType 字体。构建测试和部署时可通过 `YOUJU_FONT` 指定 .ttf 文件路径，Windows 默认使用 `C:/Windows/Fonts/simhei.ttf`。复杂文档可能重新排版。扫描件可选择整页图片模式转 Word，文字提取依赖 PDF 自带的文本层。
+- `sys_tool_file` 每条记录对应一次上传或一次处理结果，文件内容只存放在 MinIO。记录到期后拒绝读取，定时任务每分钟清理过期记录和对象。日历、二维码等无需上传文件的查询不会写入此表。
+
 ## 联调检查
 
 - 先展示与版本匹配的协议，用户同意后再提交登录。后端记录当前同意版本和时间，不替代微信端隐私授权。不要将 AppSecret、微信 access_token 或 session_key 发给小程序。

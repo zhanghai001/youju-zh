@@ -54,7 +54,10 @@ public class AuthFilter implements GlobalFilter, Ordered
         String url = request.getURI().getPath();
         String authorization = request.getHeaders().getFirst(SecurityConstants.AUTHORIZATION_HEADER);
         boolean login = "/member/wx/login".equals(url) && HttpMethod.POST.equals(request.getMethod());
-        boolean memberRoute = url.matches("/member/(wx/(login|phone)|me|avatar|refresh|logout|privacy)")
+        boolean toolWrite = HttpMethod.POST.equals(request.getMethod()) && url.matches("/file/tools/(upload|process)");
+        boolean toolDownload = HttpMethod.GET.equals(request.getMethod())
+                && url.matches("/file/tools/download/[0-9a-f]{32}\\.[a-z0-9]{1,8}");
+        boolean memberRoute = toolWrite || toolDownload || url.matches("/member/(wx/(login|phone)|me|avatar|refresh|logout|privacy)")
                 || url.matches("/file/member/(upload|download/[1-9][0-9]*)");
         if (memberRoute)
         {
@@ -70,9 +73,11 @@ public class AuthFilter implements GlobalFilter, Ordered
         if (url.startsWith("/member/") || url.startsWith("/file/member/")
                 || (authorization != null && authorization.startsWith("Bearer mp_")))
             return unauthorizedResponse(exchange, "会员凭证或路径不匹配");
-        // Only these read-only routes may bypass login; the file service checks business visibility.
-        if (HttpMethod.GET.equals(request.getMethod())
-                && url.matches("/file/public/(preview|download)/[1-9][0-9]*"))
+        // 查询仅接受无文件的工具白名单。文件读写在上方经过会员鉴权。
+        boolean toolQuery = HttpMethod.POST.equals(request.getMethod()) && "/file/tools/query".equals(url);
+        if (toolQuery || (HttpMethod.GET.equals(request.getMethod())
+                && (url.matches("/file/public/(preview|download)/[1-9][0-9]*")
+                    || url.matches("/file/tools/(health|calendar/[0-9]{4}/[0-9]{1,2})"))))
         {
             removeHeader(mutate, SecurityConstants.FROM_SOURCE);
             removeHeader(mutate, SecurityConstants.USER_KEY);
@@ -81,6 +86,8 @@ public class AuthFilter implements GlobalFilter, Ordered
             removeHeader(mutate, SecurityConstants.AUTHORIZATION_HEADER);
             return chain.filter(exchange.mutate().request(mutate.build()).build());
         }
+        if (url.startsWith("/file/tools/"))
+            return unauthorizedResponse(exchange, "工具路径或请求方式不匹配");
         // 跳过不需要验证的路径
         if (StringUtils.matches(url, ignoreWhite.getWhites()))
         {

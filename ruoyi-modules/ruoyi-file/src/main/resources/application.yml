@@ -1,3 +1,9 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 52MB
+
 mybatis-plus:
   type-aliases-package: "${mybatis.type-aliases-package:${mybatis.typeAliasesPackage:com.ruoyi.file.domain}}"
   mapper-locations: "${mybatis.mapper-locations:${mybatis.mapperLocations:classpath:mapper/**/*.xml}}"
