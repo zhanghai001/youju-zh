@@ -1,0 +1,38 @@
+name: youju-biz-release
+
+services:
+  ruoyi-modules-biz:
+    container_name: ruoyi-modules-biz
+    image: youju-zh/ruoyi-modules-biz:3.6.8
+    build:
+      context: ./ruoyi/modules/biz
+      dockerfile: dockerfile
+      args:
+        JAVA_BASE_IMAGE: "${BIZ_JAVA_BASE_IMAGE:-openjdk:17}"
+    environment:
+      SPRING_PROFILES_ACTIVE: release
+      TZ: Asia/Shanghai
+      # 2026-12-25 事故修复：宿主机仅 3.6G 且已跑 6 个 Java 服务，
+      # 裸 java -jar 默认堆约 900MB，会直接压穿内存导致整机 swap thrashing、SSH 无法登录。
+      # 必须显式限制堆/元空间/线程栈，并给容器设硬上限。
+      JAVA_TOOL_OPTIONS: "-Xms96m -Xmx224m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Xss512k"
+      NACOS_SERVER_ADDR: "${NACOS_SERVER_ADDR:?set NACOS_SERVER_ADDR}"
+      NACOS_NAMESPACE: "${NACOS_NAMESPACE:?set NACOS_NAMESPACE}"
+      NACOS_USERNAME: "${NACOS_USERNAME:?set NACOS_USERNAME}"
+      NACOS_PASSWORD: "${NACOS_PASSWORD:?set NACOS_PASSWORD}"
+      BIZ_DB_URL: "${BIZ_DB_URL:?set BIZ_DB_URL}"
+      BIZ_DB_USERNAME: "${BIZ_DB_USERNAME:?set BIZ_DB_USERNAME}"
+      BIZ_DB_PASSWORD: "${BIZ_DB_PASSWORD:?set BIZ_DB_PASSWORD}"
+    ports:
+      - "127.0.0.1:9302:9302"
+    # 堆 224m + 元空间 128m + 堆外/线程栈，512m 硬上限留有余量
+    mem_limit: 512m
+    # 不用 unless-stopped：OOM 后无限重启会把整机反复拖死，最多重试 3 次
+    restart: on-failure:3
+    networks:
+      - release
+
+networks:
+  release:
+    external: true
+    name: "${BIZ_RELEASE_NETWORK:?set BIZ_RELEASE_NETWORK}"

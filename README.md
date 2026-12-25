@@ -65,10 +65,13 @@ com.ruoyi
 │       └── ruoyi-system                              // 系统模块 [9201]
 │       └── ruoyi-job                                 // 定时任务 [9203]
 │       └── ruoyi-file                                // 文件服务 [9300]
+│       └── ruoyi-biz                                 // 独立业务服务 [9302]
 ├── ruoyi-visual          // 图形化管理模块
 │       └── ruoyi-visual-monitor                      // 监控中心 [9100]
 ├──pom.xml                // 公共依赖
 ~~~
+
+[ruoyi-biz 启动与部署说明](ruoyi-modules/ruoyi-biz/README.md)
 
 ## 架构图
 

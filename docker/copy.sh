@@ -35,3 +35,6 @@ cp ../ruoyi-modules/ruoyi-file/target/ruoyi-modules-file.jar ./ruoyi/modules/fil
 
 echo "begin copy ruoyi-modules-job "
 cp ../ruoyi-modules/ruoyi-job/target/ruoyi-modules-job.jar ./ruoyi/modules/job/jar
+
+echo "begin copy ruoyi-modules-biz "
+cp ../ruoyi-modules/ruoyi-biz/target/ruoyi-modules-biz.jar ./ruoyi/modules/biz/jar

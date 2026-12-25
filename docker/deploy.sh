@@ -2,7 +2,7 @@
 
 # 使用说明，用来提示输入参数
 usage() {
-	echo "Usage: sh 执行脚本.sh [port|base|modules|stop|rm]"
+	echo "Usage: sh 执行脚本.sh [port|base|modules|biz|stop|rm]"
 	exit 1
 }
 
@@ -53,6 +53,9 @@ case "$1" in
 ;;
 "modules")
 	modules
+;;
+"biz")
+	docker compose up -d --build ruoyi-modules-biz
 ;;
 "stop")
 	stop

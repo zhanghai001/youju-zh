@@ -1,0 +1,8 @@
+ARG JAVA_BASE_IMAGE=eclipse-temurin:17-jre
+FROM ${JAVA_BASE_IMAGE}
+
+WORKDIR /home/ruoyi
+COPY jar/ruoyi-modules-biz.jar ruoyi-modules-biz.jar
+EXPOSE 9302
+
+ENTRYPOINT ["java", "-jar", "ruoyi-modules-biz.jar"]

@@ -13,6 +13,7 @@
         <module>ruoyi-job</module>
         <module>ruoyi-file</module>
         <module>ruoyi-member</module>
+        <module>ruoyi-biz</module>
     </modules>
 
     <artifactId>ruoyi-modules</artifactId>

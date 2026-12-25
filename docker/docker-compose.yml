@@ -123,6 +123,19 @@ services:
       - "9300:9300"
     volumes:
     - ./ruoyi/uploadPath:/home/ruoyi/uploadPath
+  ruoyi-modules-biz:
+    container_name: ruoyi-modules-biz
+    build:
+      context: ./ruoyi/modules/biz
+      dockerfile: dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: "${BIZ_PROFILE:-local}"
+      NACOS_SERVER_ADDR: "${NACOS_SERVER_ADDR:-ruoyi-nacos:8848}"
+      NACOS_NAMESPACE: "${NACOS_NAMESPACE:-}"
+      NACOS_USERNAME: "${NACOS_USERNAME:-}"
+      NACOS_PASSWORD: "${NACOS_PASSWORD:-}"
+    ports:
+      - "9302:9302"
   ruoyi-visual-monitor:
     container_name: ruoyi-visual-monitor
     build:

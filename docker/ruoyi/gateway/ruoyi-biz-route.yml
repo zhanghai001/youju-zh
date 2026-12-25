@@ -1,0 +1,6 @@
+- id: ruoyi-biz
+  uri: lb://ruoyi-biz
+  predicates:
+    - Path=/biz,/biz/**
+  filters:
+    - StripPrefix=1
