@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="speech-model" default="verify" basedir="..">
+    <property name="models" location="src/main/resources/tools/models"/>
+    <property name="release" value="sherpa-onnx-paraformer-zh-small-2024-03-09"/>
+    <property name="archive" location="target/${release}.tar.bz2"/>
+    <condition property="model.present">
+        <and>
+            <available file="${models}/model.int8.onnx" type="file"/>
+            <available file="${models}/tokens.txt" type="file"/>
+        </and>
+    </condition>
+
+    <!-- 仅首次检出或缺文件时下载，校验原始发布包后只解出识别所需的两个文件。 -->
+    <target name="fetch" unless="model.present">
+        <mkdir dir="target"/>
+        <get src="https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/${release}.tar.bz2"
+             dest="${archive}" maxtime="1200" retries="2"/>
+        <checksum file="${archive}" algorithm="SHA-256" verifyproperty="archive.valid"
+                  property="da92b3db5218c5be53aad53e57d1b6e63e7fc98a0e054fbdd6dbe18e9c6b1450"/>
+        <fail message="中文识别模型下载包 SHA-256 校验失败">
+            <condition><not><istrue value="${archive.valid}"/></not></condition>
+        </fail>
+        <untar src="${archive}" dest="${models}" compression="bzip2" overwrite="false">
+            <patternset includes="${release}/model.int8.onnx,${release}/tokens.txt"/>
+            <mapper type="flatten"/>
+        </untar>
+        <delete file="${archive}"/>
+    </target>
+
+    <target name="verify" depends="fetch">
+        <checksum file="${models}/model.int8.onnx" algorithm="SHA-256" verifyproperty="model.valid"
+                  property="3ef6c19369b912f7caf3cef8e545c5ccd1a33d9d7ec792a46668dc41c4b229ec"/>
+        <checksum file="${models}/tokens.txt" algorithm="SHA-256" verifyproperty="tokens.valid"
+                  property="4b2d964e18b9cf139b473003b6698fb2ed9a2a5ec55b93daa677b28f578897aa"/>
+        <fail message="中文识别模型校验失败，请检查 ${models} 中的 model.int8.onnx 和 tokens.txt">
+            <condition>
+                <not><and><istrue value="${model.valid}"/><istrue value="${tokens.valid}"/></and></not>
+            </condition>
+        </fail>
+    </target>
+</project>

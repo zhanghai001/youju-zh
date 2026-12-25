@@ -1,5 +1,11 @@
-# Merge into ruoyi-file-dev.yml in Nacos. Existing shared Redis settings still apply.
+# Merge into ruoyi-file-dev.yml in Nacos. Omit data.redis if inherited from shared config.
 spring:
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
   servlet:
     multipart:
       max-file-size: 100MB
